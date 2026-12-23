@@ -19,18 +19,21 @@ public class BankAccountMcpTools {
         this.accountService = accountService;
     }
 
-    @McpTool(name = "listAccounts", description = "Liste tous les comptes bancaires avec leur solde et leur client")
+    @McpTool(name = "listAccounts", description = "Liste tous les comptes bancaires avec leur solde et leur client",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public List<AccountDetails> listAccounts() {
         return accountService.findAll();
     }
 
-    @McpTool(name = "getAccount", description = "Donne le solde et le client d'un compte")
+    @McpTool(name = "getAccount", description = "Donne le solde et le client d'un compte",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public AccountDetails getAccount(
             @McpToolParam(description = "Numéro du compte, par exemple CC-1") String accountId) {
         return accountService.findById(accountId);
     }
 
-    @McpTool(name = "getAccountsByCustomer", description = "Liste les comptes d'un client")
+    @McpTool(name = "getAccountsByCustomer", description = "Liste les comptes d'un client",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public List<AccountDetails> getAccountsByCustomer(
             @McpToolParam(description = "Identifiant du client, par exemple 1") Long customerId) {
         return accountService.findByCustomer(customerId);

@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "customer-service": { "type": "streamable-http", "url": "http://localhost:8081/mcp" },
+    "ebank-service": { "type": "streamable-http", "url": "http://localhost:8082/mcp" }
+  }
+}

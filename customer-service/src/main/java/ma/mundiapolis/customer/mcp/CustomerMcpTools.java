@@ -18,19 +18,22 @@ public class CustomerMcpTools {
         this.customerService = customerService;
     }
 
-    @McpTool(name = "listCustomers", description = "Liste tous les clients de la banque")
+    @McpTool(name = "listCustomers", description = "Liste tous les clients de la banque",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public List<Customer> listCustomers() {
         return customerService.findAll();
     }
 
-    @McpTool(name = "getCustomer", description = "Donne un client à partir de son identifiant")
+    @McpTool(name = "getCustomer", description = "Donne un client à partir de son identifiant",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public Customer getCustomer(
             @McpToolParam(description = "Identifiant du client, par exemple 1") Long id) {
         return customerService.findById(id);
     }
 
     @McpTool(name = "searchCustomers",
-            description = "Cherche des clients par nom. À utiliser pour trouver l'identifiant d'un client")
+            description = "Cherche des clients par nom. À utiliser pour trouver l'identifiant d'un client",
+            annotations = @McpTool.McpAnnotations(readOnlyHint = true, destructiveHint = false, openWorldHint = false))
     public List<Customer> searchCustomers(
             @McpToolParam(description = "Nom ou partie du nom") String keyword) {
         return customerService.search(keyword);
