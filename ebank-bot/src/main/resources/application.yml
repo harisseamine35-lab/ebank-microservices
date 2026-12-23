@@ -5,6 +5,11 @@ spring:
   application:
     name: ebank-bot
   ai:
+    # Sans modele IA, repondre vite par une erreur au lieu de reessayer 10 fois
+    retry:
+      max-attempts: 2
+      backoff:
+        initial-interval: 1s
     # Par defaut : Ollama sur le PC. Il parle le meme protocole qu'OpenAI,
     # donc il suffit de changer ces 3 variables pour passer a OpenAI.
     openai:
