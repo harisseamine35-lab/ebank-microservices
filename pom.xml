@@ -21,6 +21,7 @@
         <module>gateway-service</module>
         <module>customer-service</module>
         <module>ebank-service</module>
+        <module>ebank-bot</module>
     </modules>
 
     <properties>

@@ -1,0 +1,41 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: ebank-bot
+  ai:
+    # Par defaut : Ollama sur le PC. Il parle le meme protocole qu'OpenAI,
+    # donc il suffit de changer ces 3 variables pour passer a OpenAI.
+    openai:
+      base-url: ${AI_BASE_URL:http://localhost:11434}
+      api-key: ${AI_API_KEY:ollama}
+      chat:
+        options:
+          model: ${AI_MODEL:qwen2.5:3b}
+          temperature: 0.1
+    mcp:
+      client:
+        name: ebank-bot
+        type: SYNC
+        request-timeout: 30s
+        streamable-http:
+          connections:
+            customer-service:
+              url: http://localhost:8081
+            ebank-service:
+              url: http://localhost:8082
+
+# Un bot sans token reste simplement desactive
+telegram:
+  token: ${TELEGRAM_TOKEN:}
+
+discord:
+  token: ${DISCORD_TOKEN:}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+  instance:
+    hostname: localhost
