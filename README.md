@@ -1,6 +1,6 @@
 # E-Bank : micro-services et agent IA
 
-- **Réalisé par :** _à compléter_
+- **Réalisé par :** Haress El Mostafa Amine
 - **Encadrant :** Pr. Mohamed YOUSSFI
 - **Technologies :** Java 17, Spring Boot 3.5, Spring Cloud 2025.0, Spring AI 1.1, MCP, H2
 
@@ -138,11 +138,17 @@ Activer un service avec son interrupteur, ouvrir **Tools**, choisir un outil, pu
 ![API du chatbot](screenshots/05-swagger-chatbot.png)
 ![Outils MCP reçus par le chatbot](screenshots/05-swagger-chatbot-resultat.png)
 
+**Réponse du chatbot : il retrouve les deux comptes de Hassan Alami avec les outils MCP**
+
+![Chatbot en REST](screenshots/08-chatbot-rest.png)
+
 ### 5.5 Client Telegram
 
 1. Dans Telegram, ouvrir **@BotFather**, envoyer `/newbot` et suivre les étapes.
 2. Copier le token dans la variable d'environnement `TELEGRAM_TOKEN` de `ebank-bot`.
 3. Redémarrer `ebank-bot` et écrire au bot.
+
+![Conversation Telegram](screenshots/09-telegram.png)
 
 ### 5.6 Client Discord
 
@@ -150,6 +156,8 @@ Activer un service avec son interrupteur, ouvrir **Tools**, choisir un outil, pu
 2. Le mettre dans la variable d'environnement `DISCORD_TOKEN` de `ebank-bot`.
 3. Dans **OAuth2**, cocher `bot`, puis les permissions `View Channels` et `Send Messages`. Ouvrir le lien généré pour inviter le bot sur un serveur.
 4. Redémarrer `ebank-bot`. Sur le serveur, mentionner le bot : `@bot Quel est le solde de CC-1 ?`
+
+![Conversation Discord](screenshots/10-discord.png)
 
 Les tokens sont des secrets : ne pas les écrire dans le code ni les publier sur GitHub.
 
@@ -161,14 +169,9 @@ Les tokens sont des secrets : ne pas les écrire dans le code ni les publier sur
 | `ebank-service` | 4 | 4 réussis |
 | `ebank-bot` | 3 | 3 réussis |
 
-## 7. Captures restantes
-
-Les captures des services et de MCP sont dans les parties 4 et 5.
-
-_À ajouter : réponse du chatbot en REST, conversation Telegram, conversation Discord._
-
-## 8. Limites
+## 7. Limites
 
 - Il n'y a pas d'authentification. Toute personne qui écrit au bot peut consulter et modifier les comptes : projet de démonstration uniquement.
 - L'agent doit demander une confirmation avant une opération, mais c'est une consigne donnée au modèle, pas une protection garantie.
 - Les données sont en mémoire et reviennent à leur état initial à chaque démarrage.
+- Le modèle `qwen2.5:3b` est petit et peut se tromper. Dans la capture Telegram, il ne trouve pas « Hassan », puis répond correctement avec le numéro du client. Un modèle plus grand serait plus fiable.
