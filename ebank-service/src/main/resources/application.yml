@@ -5,7 +5,7 @@ spring:
   application:
     name: ebank-service
   datasource:
-    url: jdbc:h2:mem:accounts-db
+    url: jdbc:h2:mem:accounts-db;DB_CLOSE_DELAY=-1
   jpa:
     hibernate:
       ddl-auto: create-drop
