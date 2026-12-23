@@ -13,6 +13,14 @@ spring:
   h2:
     console:
       enabled: true
+  # Les methodes annotees @McpTool sont publiees sur http://localhost:8081/mcp
+  ai:
+    mcp:
+      server:
+        name: customer-service
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
 
 eureka:
   client:

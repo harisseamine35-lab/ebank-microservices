@@ -13,6 +13,14 @@ spring:
   h2:
     console:
       enabled: true
+  # Les methodes annotees @McpTool sont publiees sur http://localhost:8082/mcp
+  ai:
+    mcp:
+      server:
+        name: ebank-service
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
 
 # Apres 50 % d'echecs sur 5 appels, le circuit s'ouvre pendant 10 secondes
 resilience4j:
