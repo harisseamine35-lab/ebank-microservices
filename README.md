@@ -50,7 +50,7 @@ Pour utiliser OpenAI, définir ces variables d'environnement sur `ebank-bot` :
 | Variable | Valeur |
 |---|---|
 | `AI_BASE_URL` | `https://api.openai.com` |
-| `AI_API_KEY` | votre clé |
+| `AI_API_KEY` | votre clé (à garder secrète, jamais dans le code) |
 | `AI_MODEL` | `gpt-4o-mini` |
 
 ### 3.2 Démarrer les services, dans cet ordre
@@ -73,12 +73,30 @@ Pour utiliser OpenAI, définir ces variables d'environnement sur `ebank-bot` :
 
 | Test | Adresse | Résultat attendu |
 |---|---|---|
-| Services enregistrés | http://localhost:8761 | 4 services affichés |
+| Services enregistrés | http://localhost:8761 | 4 services affichés (Eureka ne s'affiche pas lui-même) |
 | Clients | http://localhost:8888/customers | 3 clients |
 | Compte et client | http://localhost:8888/accounts/CC-1 | Compte de Hassan Alami |
 | Swagger clients | http://localhost:8081/swagger-ui/index.html | API des clients |
 | Swagger comptes | http://localhost:8082/swagger-ui/index.html | API des comptes |
 | Panne | Arrêter `customer-service`, puis ouvrir `/accounts/CC-1` | Client « Non disponible » |
+
+**Services enregistrés dans Eureka**
+
+![Eureka](screenshots/01-eureka.png)
+
+**API de customer-service et liste des clients**
+
+![Swagger clients](screenshots/02-swagger-clients.png)
+![Liste des clients](screenshots/02-swagger-clients-resultat.png)
+
+**API de ebank-service et compte CC-1 : le client vient de customer-service, grâce à OpenFeign**
+
+![Swagger comptes](screenshots/03-swagger-comptes.png)
+![Compte CC-1](screenshots/03-swagger-comptes-resultat.png)
+
+**Même requête avec customer-service arrêté : le circuit breaker renvoie « Non disponible »**
+
+![Circuit breaker](screenshots/04-circuit-breaker.png)
 
 ## 5. Partie 2 : l'agent IA
 
@@ -94,10 +112,14 @@ MCP est un protocole qui permet à une IA de découvrir et d'appeler des fonctio
 ### 5.2 Tester avec un client MCP
 
 ```bash
-npx @modelcontextprotocol/inspector
+npx @modelcontextprotocol/inspector --config mcp-inspector.json
 ```
 
-Choisir le transport **Streamable HTTP**, saisir `http://localhost:8081/mcp`, cliquer sur **Connect**, puis **List Tools**. Refaire avec `http://localhost:8082/mcp`.
+Activer un service avec son interrupteur, ouvrir **Tools**, choisir un outil, puis cliquer sur **Execute Tool**.
+
+![Outils MCP de customer-service](screenshots/06-mcp-clients.png)
+
+![Outils MCP de ebank-service](screenshots/07-mcp-comptes.png)
 
 ### 5.3 L'agent
 
@@ -112,6 +134,9 @@ Choisir le transport **Streamable HTTP**, saisir `http://localhost:8081/mcp`, cl
 - `GET http://localhost:8084/chat/tools` affiche les 10 outils reçus. Ce test n'utilise pas le modèle IA.
 - `POST http://localhost:8084/chat` avec `{"conversationId":"1","message":"Quels sont les comptes de Hassan ?"}`.
 - Swagger : http://localhost:8084/swagger-ui/index.html
+
+![API du chatbot](screenshots/05-swagger-chatbot.png)
+![Outils MCP reçus par le chatbot](screenshots/05-swagger-chatbot-resultat.png)
 
 ### 5.5 Client Telegram
 
@@ -132,13 +157,15 @@ Les tokens sont des secrets : ne pas les écrire dans le code ni les publier sur
 
 | Service | Tests | Résultat |
 |---|---|---|
-| `customer-service` | 4 | _à compléter_ |
-| `ebank-service` | 4 | _à compléter_ |
-| `ebank-bot` | 3 | _à compléter_ |
+| `customer-service` | 4 | 4 réussis |
+| `ebank-service` | 4 | 4 réussis |
+| `ebank-bot` | 3 | 3 réussis |
 
-## 7. Captures d'écran
+## 7. Captures restantes
 
-_À ajouter : Eureka, Swagger, panne du circuit breaker, MCP Inspector, réponse REST, Telegram, Discord._
+Les captures des services et de MCP sont dans les parties 4 et 5.
+
+_À ajouter : réponse du chatbot en REST, conversation Telegram, conversation Discord._
 
 ## 8. Limites
 
