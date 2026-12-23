@@ -1,0 +1,147 @@
+# E-Bank : micro-services et agent IA
+
+- **Réalisé par :** _à compléter_
+- **Encadrant :** Pr. Mohamed YOUSSFI
+- **Technologies :** Java 17, Spring Boot 3.5, Spring Cloud 2025.0, Spring AI 1.1, MCP, H2
+
+## 1. Objectif
+
+- **Partie 1 :** gérer des clients et leurs comptes bancaires avec des micro-services.
+- **Partie 2 :** ajouter un chatbot qui utilise ces micro-services grâce à MCP, accessible par REST, Telegram et Discord.
+
+## 2. Architecture
+
+```
+ REST      Telegram      Discord
+   \          |            /
+    \         |           /
+     +--- ebank-bot (8084) ------> Modèle IA (Ollama ou OpenAI)
+              |
+              |  MCP
+       +------+----------------+
+       |                       |
+customer-service  <-------  ebank-service
+    (8081)       OpenFeign      (8082)
+
+gateway-service (8888)   : adresse unique pour les clients REST
+discovery-service (8761) : annuaire Eureka
+```
+
+| Service | Port | Rôle |
+|---|---|---|
+| `discovery-service` | 8761 | Annuaire : chaque service y enregistre son adresse |
+| `gateway-service` | 8888 | Dirige `/customers`, `/accounts` et `/chat` vers le bon service |
+| `customer-service` | 8081 | Clients : base H2, API REST, outils MCP |
+| `ebank-service` | 8082 | Comptes : base H2, API REST, outils MCP |
+| `ebank-bot` | 8084 | Agent IA : client MCP, REST, Telegram, Discord |
+
+## 3. Lancer le projet
+
+### 3.1 Préparer le modèle IA
+
+Par défaut, le chatbot utilise Ollama, gratuit et installé sur le PC :
+
+```bash
+ollama pull qwen2.5:3b
+```
+
+Pour utiliser OpenAI, définir ces variables d'environnement sur `ebank-bot` :
+
+| Variable | Valeur |
+|---|---|
+| `AI_BASE_URL` | `https://api.openai.com` |
+| `AI_API_KEY` | votre clé |
+| `AI_MODEL` | `gpt-4o-mini` |
+
+### 3.2 Démarrer les services, dans cet ordre
+
+1. `DiscoveryServiceApplication`
+2. `CustomerServiceApplication`
+3. `EbankServiceApplication`
+4. `GatewayServiceApplication`
+5. `EbankBotApplication`
+
+`ebank-bot` doit démarrer après les deux services métier, car il s'y connecte au démarrage. Eureka peut mettre une trentaine de secondes à diffuser les adresses.
+
+## 4. Partie 1 : les micro-services
+
+- **OpenFeign :** `ebank-service` stocke seulement l'identifiant du client. `CustomerRestClient` demande le reste à `customer-service`.
+- **Circuit breaker (Resilience4j) :** si `customer-service` est arrêté, `CustomerLookup` renvoie un client « Non disponible ». Les comptes restent consultables.
+- **Eureka :** les services s'appellent par leur nom, sans adresse écrite dans le code.
+- **Gateway :** les clients REST utilisent une seule adresse, `http://localhost:8888`.
+- **Virement :** le débit et le crédit sont dans une même transaction. Si l'un échoue, l'autre est annulé.
+
+| Test | Adresse | Résultat attendu |
+|---|---|---|
+| Services enregistrés | http://localhost:8761 | 4 services affichés |
+| Clients | http://localhost:8888/customers | 3 clients |
+| Compte et client | http://localhost:8888/accounts/CC-1 | Compte de Hassan Alami |
+| Swagger clients | http://localhost:8081/swagger-ui/index.html | API des clients |
+| Swagger comptes | http://localhost:8082/swagger-ui/index.html | API des comptes |
+| Panne | Arrêter `customer-service`, puis ouvrir `/accounts/CC-1` | Client « Non disponible » |
+
+## 5. Partie 2 : l'agent IA
+
+### 5.1 Exposer les micro-services avec MCP
+
+MCP est un protocole qui permet à une IA de découvrir et d'appeler des fonctions. L'annotation `@McpTool` transforme une méthode Java en outil, publié sur `/mcp`.
+
+| Service | Outils |
+|---|---|
+| `customer-service` | `listCustomers`, `getCustomer`, `searchCustomers`, `createCustomer` |
+| `ebank-service` | `listAccounts`, `getAccount`, `getAccountsByCustomer`, `creditAccount`, `debitAccount`, `transferMoney` |
+
+### 5.2 Tester avec un client MCP
+
+```bash
+npx @modelcontextprotocol/inspector
+```
+
+Choisir le transport **Streamable HTTP**, saisir `http://localhost:8081/mcp`, cliquer sur **Connect**, puis **List Tools**. Refaire avec `http://localhost:8082/mcp`.
+
+### 5.3 L'agent
+
+`BankAgent` réunit quatre éléments : le modèle IA, des instructions, les outils MCP et une mémoire par conversation. Exemple avec « Quels sont les comptes de Hassan ? » :
+
+1. Le modèle appelle `searchCustomers("Hassan")` et obtient l'identifiant 1.
+2. Il appelle `getAccountsByCustomer(1)`.
+3. Il écrit la réponse à partir des données reçues.
+
+### 5.4 Client REST
+
+- `GET http://localhost:8084/chat/tools` affiche les 10 outils reçus. Ce test n'utilise pas le modèle IA.
+- `POST http://localhost:8084/chat` avec `{"conversationId":"1","message":"Quels sont les comptes de Hassan ?"}`.
+- Swagger : http://localhost:8084/swagger-ui/index.html
+
+### 5.5 Client Telegram
+
+1. Dans Telegram, ouvrir **@BotFather**, envoyer `/newbot` et suivre les étapes.
+2. Copier le token dans la variable d'environnement `TELEGRAM_TOKEN` de `ebank-bot`.
+3. Redémarrer `ebank-bot` et écrire au bot.
+
+### 5.6 Client Discord
+
+1. Sur https://discord.com/developers/applications, créer une application, puis ouvrir **Bot** et copier le token.
+2. Le mettre dans la variable d'environnement `DISCORD_TOKEN` de `ebank-bot`.
+3. Dans **OAuth2**, cocher `bot`, puis les permissions `View Channels` et `Send Messages`. Ouvrir le lien généré pour inviter le bot sur un serveur.
+4. Redémarrer `ebank-bot`. Sur le serveur, mentionner le bot : `@bot Quel est le solde de CC-1 ?`
+
+Les tokens sont des secrets : ne pas les écrire dans le code ni les publier sur GitHub.
+
+## 6. Tests automatiques
+
+| Service | Tests | Résultat |
+|---|---|---|
+| `customer-service` | 4 | _à compléter_ |
+| `ebank-service` | 4 | _à compléter_ |
+| `ebank-bot` | 3 | _à compléter_ |
+
+## 7. Captures d'écran
+
+_À ajouter : Eureka, Swagger, panne du circuit breaker, MCP Inspector, réponse REST, Telegram, Discord._
+
+## 8. Limites
+
+- Il n'y a pas d'authentification. Toute personne qui écrit au bot peut consulter et modifier les comptes : projet de démonstration uniquement.
+- L'agent doit demander une confirmation avant une opération, mais c'est une consigne donnée au modèle, pas une protection garantie.
+- Les données sont en mémoire et reviennent à leur état initial à chaque démarrage.

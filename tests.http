@@ -1,0 +1,26 @@
+### Partie 1 : clients (direct)
+GET http://localhost:8081/customers
+
+### Partie 1 : clients (par la gateway)
+GET http://localhost:8888/customers
+
+### Partie 1 : compte avec son client (OpenFeign)
+GET http://localhost:8888/accounts/CC-1
+
+### Partie 1 : virement
+POST http://localhost:8888/accounts/transfer
+Content-Type: application/json
+
+{ "from": "CC-1", "to": "CC-2", "amount": 500 }
+
+### Partie 1 : etat du circuit breaker
+GET http://localhost:8082/actuator/circuitbreakers
+
+### Partie 2 : outils MCP vus par le chatbot
+GET http://localhost:8084/chat/tools
+
+### Partie 2 : chatbot
+POST http://localhost:8084/chat
+Content-Type: application/json
+
+{ "conversationId": "1", "message": "Quels sont les comptes de Hassan ?" }
