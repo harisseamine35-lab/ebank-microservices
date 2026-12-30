@@ -5,4 +5,5 @@ const gateway = 'http://localhost:9999';
 export const environment = {
   accountsUrl: `${gateway}/EBANK-SERVICE/accounts`,
   customersUrl: `${gateway}/CUSTOMER-SERVICE/customers`,
+  chatUrl: `${gateway}/EBANK-BOT/chat`,
 };
