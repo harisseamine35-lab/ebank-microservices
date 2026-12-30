@@ -1,2 +1,19 @@
-<h1>EBank</h1>
-<router-outlet></router-outlet>
+<nav class="navbar navbar-expand-sm navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/"><i class="bi bi-bank"></i> EBank</a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+            aria-label="Ouvrir le menu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav">
+        <!-- Les pages seront ajoutées ici -->
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- La page choisie dans le menu s'affiche ici -->
+<main class="container py-4">
+  <router-outlet></router-outlet>
+</main>
