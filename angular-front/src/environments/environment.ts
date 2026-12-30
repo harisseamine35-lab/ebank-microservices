@@ -6,4 +6,5 @@ export const environment = {
   accountsUrl: `${gateway}/EBANK-SERVICE/accounts`,
   customersUrl: `${gateway}/CUSTOMER-SERVICE/customers`,
   chatUrl: `${gateway}/EBANK-BOT/chat`,
+  chatStreamUrl: `${gateway}/EBANK-BOT/chatStream`,
 };
