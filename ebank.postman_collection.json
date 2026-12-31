@@ -1,0 +1,170 @@
+{
+  "info": {
+    "name": "E-Bank",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "gateway",
+      "value": "http://localhost:8888"
+    }
+  ],
+  "item": [
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Liste des clients",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/customers"
+          }
+        },
+        {
+          "name": "Un client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/customers/1"
+          }
+        },
+        {
+          "name": "Rechercher",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/customers/search?keyword=hassan"
+          }
+        },
+        {
+          "name": "Ajouter",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/customers",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Sara Test\", \"email\": \"sara@example.com\"}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Comptes",
+      "item": [
+        {
+          "name": "Liste des comptes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/accounts"
+          }
+        },
+        {
+          "name": "Un compte et son client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/accounts/CC-1"
+          }
+        },
+        {
+          "name": "Comptes d'un client",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/accounts/customer/1"
+          }
+        },
+        {
+          "name": "Depot",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/accounts/CC-1/credit",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\": 100}"
+            }
+          }
+        },
+        {
+          "name": "Retrait",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/accounts/CC-1/debit",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\": 100}"
+            }
+          }
+        },
+        {
+          "name": "Virement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/accounts/transfer",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"from\": \"CC-1\", \"to\": \"CC-2\", \"amount\": 500}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chatbot",
+      "item": [
+        {
+          "name": "Outils MCP",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/chat/tools"
+          }
+        },
+        {
+          "name": "Poser une question",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"conversationId\": \"1\", \"message\": \"Quels sont les comptes du client numéro 1 ?\"}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
