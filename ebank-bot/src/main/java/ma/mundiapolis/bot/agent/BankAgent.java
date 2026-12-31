@@ -7,6 +7,7 @@ import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 /** L'agent IA. REST, Telegram et Discord passent tous par cette classe. */
 @Service
@@ -22,6 +23,9 @@ public class BankAgent {
             Avant un dépôt, un retrait ou un virement, répète l'opération et demande une confirmation.
             Si un outil échoue, explique le problème. Refuse poliment les sujets sans lien avec la banque.
             """;
+
+    private static final String INDISPONIBLE =
+            "L'assistant est indisponible. Vérifiez que le modèle IA et les micro-services sont démarrés.";
 
     private final ChatClient chatClient;
 
@@ -44,7 +48,20 @@ public class BankAgent {
             return answer == null || answer.isBlank() ? "Je n'ai pas pu répondre, reformulez la question." : answer;
         } catch (RuntimeException e) {
             log.error("Erreur de l'agent", e);
-            return "L'assistant est indisponible. Vérifiez que le modèle IA et les micro-services sont démarrés.";
+            return INDISPONIBLE;
         }
+    }
+
+    /** Même question, mais la réponse arrive morceau par morceau (stream() au lieu de call()). */
+    public Flux<String> askStream(String conversationId, String question) {
+        return chatClient.prompt()
+                .user(question)
+                .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, conversationId))
+                .stream()
+                .content()
+                .onErrorResume(e -> {
+                    log.error("Erreur de l'agent", e);
+                    return Flux.just(INDISPONIBLE);
+                });
     }
 }
