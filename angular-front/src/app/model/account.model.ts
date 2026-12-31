@@ -1,0 +1,17 @@
+import { RequestStatus } from './request-status.model';
+
+// Un compte bancaire, tel que renvoyé par ebank-service
+export interface Account {
+  id?: string;
+  balance?: number;
+  createdAt?: string;
+  type?: string;
+  customerId?: number;
+}
+
+// État de la page : la liste des comptes, ou un message d'erreur
+export interface AccountListState {
+  accounts?: Account[];
+  status?: RequestStatus;
+  errorMessage?: string;
+}

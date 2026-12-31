@@ -1,0 +1,12 @@
+/* You can add global styles to this file, and also import other style files */
+
+/* Bootstrap (mise en forme) et Bootstrap Icons (icônes) */
+@import "bootstrap/dist/css/bootstrap.min.css";
+@import "bootstrap-icons/font/bootstrap-icons.css";
+
+/* Bordures des tableaux envoyés par le chatbot */
+markdown th,
+markdown td {
+  border: 1px solid var(--bs-border-color);
+  padding: 0.4rem 0.75rem;
+}
