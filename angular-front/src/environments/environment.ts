@@ -1,10 +1,8 @@
-// Adresses du backend : tout passe par la gateway (port 9999).
-// Les noms en majuscules sont ceux affichés dans Eureka (http://localhost:8761).
-const gateway = 'http://localhost:9999';
+// Adresses du backend : tout passe par la gateway (port 8888).
+const gateway = 'http://localhost:8888';
 
 export const environment = {
-  accountsUrl: `${gateway}/EBANK-SERVICE/accounts`,
-  customersUrl: `${gateway}/CUSTOMER-SERVICE/customers`,
-  chatUrl: `${gateway}/EBANK-BOT/chat`,
-  chatStreamUrl: `${gateway}/EBANK-BOT/chatStream`,
+  accountsUrl: `${gateway}/accounts`,
+  customersUrl: `${gateway}/customers`,
+  chatStreamUrl: `${gateway}/chat/stream`,
 };

@@ -25,10 +25,10 @@
           @for (account of state.accounts; track account.id) {
             <tr>
               <td>{{ account.id }}</td>
-              <td class="text-end">{{ account.balance | number: '1.2-2' }}</td>
+              <td class="text-end">{{ account.balance | number: '1.2-2' }} {{ account.currency }}</td>
               <td>{{ account.createdAt | date: 'dd/MM/yyyy' }}</td>
               <td>{{ account.type }}</td>
-              <td>{{ account.customerId }}</td>
+              <td>{{ account.customer?.name }}</td>
             </tr>
           } @empty {
             <tr><td colspan="5">Aucun compte.</td></tr>

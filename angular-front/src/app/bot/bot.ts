@@ -32,26 +32,14 @@ export class Bot {
   // La question saisie dans la zone de texte
   query = '';
   response$!: Observable<BotEvent>;
-
-  // Envoie la question et attend la réponse complète
-  askAgent() {
-    this.response$ = this.http
-      .get(environment.chatUrl, {
-        params: { query: this.query },
-        // Le chatbot répond avec du texte, pas du JSON
-        responseType: 'text',
-      })
-      .pipe(
-        map((content): BotEvent => ({ type: 'response', content })),
-        catchError((err: HttpErrorResponse) => this.toErrorEvent(err)),
-      );
-  }
+  // Le chatbot garde en mémoire la conversation de cette page
+  private conversationId = crypto.randomUUID();
 
   // Envoie la question et affiche la réponse au fur et à mesure (streaming)
   askAgentStream() {
     this.response$ = this.http
       .get(environment.chatStreamUrl, {
-        params: { query: this.query },
+        params: { query: this.query, conversationId: this.conversationId },
         responseType: 'text',
         // On observe tous les événements, pas seulement la réponse finale
         observe: 'events',

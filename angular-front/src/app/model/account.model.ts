@@ -1,3 +1,4 @@
+import { Customer } from './customer.model';
 import { RequestStatus } from './request-status.model';
 
 // Un compte bancaire, tel que renvoyé par ebank-service
@@ -6,7 +7,8 @@ export interface Account {
   balance?: number;
   createdAt?: string;
   type?: string;
-  customerId?: number;
+  currency?: string;
+  customer?: Customer;
 }
 
 // État de la page : la liste des comptes, ou un message d'erreur
