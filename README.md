@@ -2,12 +2,13 @@
 
 - **Réalisé par :** Haress El Mostafa Amine
 - **Encadrant :** Pr. Mohamed YOUSSFI
-- **Technologies :** Java 17, Spring Boot 3.5, Spring Cloud 2025.0, Spring AI 1.1, MCP, H2
+- **Technologies :** Java 17, Spring Boot 3.5, Spring Cloud 2025.0, Spring AI 1.1, MCP, H2, Angular 21
 
 ## 1. Objectif
 
 - **Partie 1 :** gérer des clients et leurs comptes bancaires avec des micro-services.
 - **Partie 2 :** ajouter un chatbot qui utilise ces micro-services grâce à MCP, accessible par REST, Telegram et Discord.
+- **Partie 3 :** créer une interface Angular pour les comptes, les clients et le chatbot.
 
 ## 2. Architecture
 
@@ -23,7 +24,8 @@
 customer-service  <-------  ebank-service
     (8081)       OpenFeign      (8082)
 
-gateway-service (8888)   : adresse unique pour les clients REST
+angular-front (4200)     : interface web, passe par la gateway
+gateway-service (8888)   : adresse unique pour les clients REST et Angular
 discovery-service (8761) : annuaire Eureka
 ```
 
@@ -34,6 +36,7 @@ discovery-service (8761) : annuaire Eureka
 | `customer-service` | 8081 | Clients : base H2, API REST, outils MCP |
 | `ebank-service` | 8082 | Comptes : base H2, API REST, outils MCP |
 | `ebank-bot` | 8084 | Agent IA : client MCP, REST, Telegram, Discord |
+| `angular-front` | 4200 | Interface web Angular |
 
 ## 3. Lancer le projet
 
@@ -63,6 +66,18 @@ Pour utiliser OpenAI, définir ces variables d'environnement sur `ebank-bot` :
 
 `ebank-bot` doit démarrer après les deux services métier, car il s'y connecte au démarrage. Eureka peut mettre une trentaine de secondes à diffuser les adresses.
 
+### 3.3 Démarrer l'interface Angular
+
+Avec Node.js 22 ou plus :
+
+```bash
+cd angular-front
+npm install
+npm start
+```
+
+Ouvrir http://localhost:4200.
+
 ## 4. Partie 1 : les micro-services
 
 - **OpenFeign :** `ebank-service` stocke seulement l'identifiant du client. `CustomerRestClient` demande le reste à `customer-service`.
@@ -78,6 +93,7 @@ Pour utiliser OpenAI, définir ces variables d'environnement sur `ebank-bot` :
 | Compte et client | http://localhost:8888/accounts/CC-1 | Compte de Hassan Alami |
 | Swagger clients | http://localhost:8081/swagger-ui/index.html | API des clients |
 | Swagger comptes | http://localhost:8082/swagger-ui/index.html | API des comptes |
+| Postman | Importer `ebank.postman_collection.json` | 12 requêtes prêtes |
 | Panne | Arrêter `customer-service`, puis ouvrir `/accounts/CC-1` | Client « Non disponible » |
 
 **Services enregistrés dans Eureka**
@@ -161,15 +177,35 @@ Activer un service avec son interrupteur, ouvrir **Tools**, choisir un outil, pu
 
 Les tokens sont des secrets : ne pas les écrire dans le code ni les publier sur GitHub.
 
-## 6. Tests automatiques
+## 6. Partie 3 : l'interface Angular
+
+- **CORS :** Angular (port 4200) et la gateway (port 8888) sont deux origines différentes. La gateway autorise seulement `http://localhost:4200`.
+- **Intercepteur HTTP :** il signale le début et la fin de chaque requête, pour afficher l'indicateur de chargement.
+- **Streaming :** `GET /chat/stream` renvoie un `Flux<String>`. La réponse du chatbot s'affiche au fur et à mesure, au format Markdown.
+- **Erreurs :** si le backend est arrêté, un message l'indique.
+
+**Liste des comptes**
+
+![Comptes](screenshots/11-angular-comptes.png)
+
+**Liste des clients**
+
+![Clients](screenshots/12-angular-clients.png)
+
+**Gateway arrêtée**
+
+![Erreur](screenshots/13-angular-backend-arrete.png)
+
+## 7. Tests automatiques
 
 | Service | Tests | Résultat |
 |---|---|---|
 | `customer-service` | 4 | 4 réussis |
 | `ebank-service` | 4 | 4 réussis |
-| `ebank-bot` | 3 | 3 réussis |
+| `ebank-bot` | 4 | 4 réussis |
+| `angular-front` | 3 | 3 réussis (`npm test`) |
 
-## 7. Limites
+## 8. Limites
 
 - Il n'y a pas d'authentification. Toute personne qui écrit au bot peut consulter et modifier les comptes : projet de démonstration uniquement.
 - L'agent doit demander une confirmation avant une opération, mais c'est une consigne donnée au modèle, pas une protection garantie.

@@ -4,7 +4,7 @@ Interface Angular 21 du projet micro-services : comptes, clients et chatbot (ré
 
 ## Lancer
 
-1. Démarrer le backend dans cet ordre : discovery, customer-service, ebank-service, gateway, ebank-bot.
+1. Démarrer le backend dans cet ordre : discovery-service, customer-service, ebank-service, gateway-service, ebank-bot.
 2. Dans ce dossier :
 
 ```bash
@@ -16,14 +16,13 @@ npm start
 
 ## Adresses du backend
 
-Elles sont toutes dans `src/environments/environment.ts`. Les noms en majuscules doivent être
-ceux affichés dans Eureka (http://localhost:8761).
+Elles sont toutes dans `src/environments/environment.ts` et passent par la gateway (http://localhost:8888).
 
 | Page | Adresse appelée |
 | --- | --- |
-| Comptes | `/EBANK-SERVICE/accounts` |
-| Clients | `/CUSTOMER-SERVICE/customers` |
-| Chatbot | `/EBANK-BOT/chatStream?query=...` |
+| Comptes | `/accounts` |
+| Clients | `/customers` |
+| Chatbot | `/chat/stream?query=...` |
 
 ## Organisation du code
 
