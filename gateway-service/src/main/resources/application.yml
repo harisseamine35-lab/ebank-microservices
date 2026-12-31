@@ -8,6 +8,13 @@ spring:
     gateway:
       server:
         webflux:
+          # Autorise l'application Angular a appeler la gateway
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowed-origins: http://localhost:4200
+                allowed-methods: "*"
+                allowed-headers: "*"
           routes:
             - id: customer-service
               uri: lb://customer-service
