@@ -75,6 +75,7 @@ public class BankAccountService {
     }
 
     private AccountDetails toDetails(BankAccount a) {
-        return new AccountDetails(a.getId(), a.getType(), a.getBalance(), "MAD", customers.findById(a.getCustomerId()));
+        return new AccountDetails(a.getId(), a.getType(), a.getBalance(), "MAD", a.getCreatedAt(),
+                customers.findById(a.getCustomerId()));
     }
 }

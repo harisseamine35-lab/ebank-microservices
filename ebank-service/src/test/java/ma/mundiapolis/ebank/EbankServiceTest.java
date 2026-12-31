@@ -39,6 +39,7 @@ class EbankServiceTest {
         mvc.perform(get("/accounts/CC-1"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.balance").value(12000.0))
+                .andExpect(jsonPath("$.createdAt").isNotEmpty())
                 .andExpect(jsonPath("$.customer.name").value("Hassan Alami"));
     }
 

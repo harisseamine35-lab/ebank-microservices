@@ -8,6 +8,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Version;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 public class BankAccount {
@@ -17,6 +18,7 @@ public class BankAccount {
     private AccountType type;
     @Column(precision = 15, scale = 2)
     private BigDecimal balance;
+    private LocalDate createdAt;
     // Seul l'identifiant est stocké : le client appartient à customer-service
     private Long customerId;
     // Empêche deux opérations simultanées de s'écraser
@@ -30,11 +32,13 @@ public class BankAccount {
         this.type = type;
         this.balance = balance;
         this.customerId = customerId;
+        this.createdAt = LocalDate.now();
     }
 
     public String getId() { return id; }
     public AccountType getType() { return type; }
     public BigDecimal getBalance() { return balance; }
     public void setBalance(BigDecimal balance) { this.balance = balance; }
+    public LocalDate getCreatedAt() { return createdAt; }
     public Long getCustomerId() { return customerId; }
 }
