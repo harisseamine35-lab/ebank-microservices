@@ -3,12 +3,15 @@ package ma.mundiapolis.customer.web;
 import ma.mundiapolis.customer.entities.Customer;
 import ma.mundiapolis.customer.services.CustomerService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/** La liste des clients est réservée au conseiller. */
 @RestController
 @RequestMapping("/customers")
+@PreAuthorize("hasRole('CONSEILLER')")
 public class CustomerRestController {
 
     private final CustomerService customerService;
@@ -22,7 +25,9 @@ public class CustomerRestController {
         return customerService.findAll();
     }
 
+    /** SERVICE : ebank-service a besoin du nom du client. */
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('CONSEILLER', 'SERVICE')")
     public Customer findById(@PathVariable Long id) {
         return customerService.findById(id);
     }

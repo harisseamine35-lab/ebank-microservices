@@ -18,9 +18,12 @@ public class CustomerServiceApplication {
 
     @Bean
     CommandLineRunner donneesInitiales(CustomerRepository repository) {
-        return args -> repository.saveAll(List.of(
-                new Customer(null, "Hassan Alami", "hassan@example.com"),
-                new Customer(null, "Imane Bennani", "imane@example.com"),
-                new Customer(null, "Mohamed Idrissi", "mohamed@example.com")));
+        return args -> {
+            if (repository.count() > 0) return;
+            repository.saveAll(List.of(
+                    new Customer(null, "Hassan Alami", "hassan@example.com"),
+                    new Customer(null, "Imane Bennani", "imane@example.com"),
+                    new Customer(null, "Mohamed Idrissi", "mohamed@example.com")));
+        };
     }
 }

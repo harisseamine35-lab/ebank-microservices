@@ -4,17 +4,12 @@ server:
 spring:
   application:
     name: gateway-service
+  config:
+    import: optional:configserver:http://localhost:8889
   cloud:
     gateway:
       server:
         webflux:
-          # Autorise l'application Angular a appeler la gateway
-          globalcors:
-            cors-configurations:
-              '[/**]':
-                allowed-origins: http://localhost:4200
-                allowed-methods: "*"
-                allowed-headers: "*"
           routes:
             - id: customer-service
               uri: lb://customer-service
@@ -24,14 +19,19 @@ spring:
               uri: lb://ebank-service
               predicates:
                 - Path=/accounts/**
+            - id: credit-service
+              uri: lb://credit-service
+              predicates:
+                - Path=/credits/**
+            - id: analytics-service
+              uri: lb://analytics-service
+              predicates:
+                - Path=/analytics/**
+            - id: statement-service
+              uri: lb://statement-service
+              predicates:
+                - Path=/statements/**
             - id: ebank-bot
               uri: lb://ebank-bot
               predicates:
                 - Path=/chat/**
-
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka
-  instance:
-    hostname: localhost

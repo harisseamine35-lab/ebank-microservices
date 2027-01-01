@@ -4,15 +4,16 @@ server:
 spring:
   application:
     name: customer-service
+  config:
+    import: optional:configserver:http://localhost:8889
   datasource:
-    url: jdbc:h2:mem:customers-db;DB_CLOSE_DELAY=-1
+    url: jdbc:postgresql://localhost:5433/customers
+    username: ${DB_USER:ebank}
+    password: ${DB_PASSWORD:ebank}
   jpa:
     hibernate:
-      ddl-auto: create-drop
+      ddl-auto: update
     open-in-view: false
-  h2:
-    console:
-      enabled: true
   # Les methodes annotees @McpTool sont publiees sur http://localhost:8081/mcp
   ai:
     mcp:
@@ -21,10 +22,3 @@ spring:
         version: 1.0.0
         type: SYNC
         protocol: STREAMABLE
-
-eureka:
-  client:
-    service-url:
-      defaultZone: http://localhost:8761/eureka
-  instance:
-    hostname: localhost
