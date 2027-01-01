@@ -1,0 +1,40 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: statement-service
+  config:
+    import: optional:configserver:http://localhost:8889
+  datasource:
+    url: jdbc:postgresql://localhost:5433/statements
+    username: ${DB_USER:ebank}
+    password: ${DB_PASSWORD:ebank}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  batch:
+    # Tables techniques de Spring Batch (historique des executions)
+    jdbc:
+      initialize-schema: always
+    # Le job est lance par le conseiller ou le planning, pas au demarrage
+    job:
+      enabled: false
+  # Jeton utilise pour lire les operations dans ebank-service
+  security:
+    oauth2:
+      client:
+        registration:
+          service:
+            provider: keycloak
+            client-id: ebank-services
+            client-secret: ${SERVICES_CLIENT_SECRET:ebank-services-secret}
+            authorization-grant-type: client_credentials
+        provider:
+          keycloak:
+            token-uri: http://localhost:8180/realms/ebank/protocol/openid-connect/token
+
+statements:
+  # Le 1er de chaque mois a 2 h : releves du mois precedent
+  cron: "0 0 2 1 * *"
