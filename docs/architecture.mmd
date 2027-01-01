@@ -1,0 +1,39 @@
+flowchart LR
+    client(["Client"])
+    conseiller(["Conseiller"])
+    angular["Angular<br/>4200"]
+    telegram["Telegram"]
+    keycloak["Keycloak<br/>8180"]
+    gateway["API Gateway<br/>8888"]
+    bot["ebank-bot<br/>8084"]
+    llm["Modèle IA"]
+    credit["credit-service<br/>8083"]
+    ebank["ebank-service<br/>8082"]
+    customer["customer-service<br/>8081"]
+    kafka[["Kafka<br/>operations-bancaires"]]
+    analytics["analytics-service<br/>8085, Kafka Streams"]
+    statement["statement-service<br/>8086, Spring Batch"]
+
+    client --> angular
+    conseiller --> angular
+    client --> telegram
+    angular -. "connexion OpenID Connect, jeton JWT" .-> keycloak
+    gateway -. "vérifie la signature du jeton" .-> keycloak
+    bot -. "jeton du rôle BOT" .-> keycloak
+
+    angular == "A1. dépôt + jeton" ==> gateway
+    gateway == "A2. POST /credits" ==> credit
+    telegram == "B1. montant, durée, OUI" ==> bot
+    bot == "B2. outil MCP submitCreditRequest" ==> credit
+
+    gateway --> ebank & customer & analytics & statement & bot
+    bot --> llm
+    bot -- "MCP" --> ebank & customer
+    ebank -- "OpenFeign" --> customer
+    ebank -- "événement" --> kafka --> analytics
+    statement -- "opérations du mois" --> ebank
+
+    classDef depot fill:#dbeafe,stroke:#1d4ed8,color:#111
+    classDef securite fill:#fde68a,stroke:#b45309,color:#111
+    class angular,telegram,credit depot
+    class keycloak securite

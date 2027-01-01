@@ -1,26 +1,108 @@
-### Partie 1 : clients (direct)
-GET http://localhost:8081/customers
+### 1. Jetons (valables 5 minutes) : lancer ces quatre requetes d'abord
+POST http://localhost:8180/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
 
-### Partie 1 : clients (par la gateway)
+grant_type=password&client_id=ebank-tests&username=hassan&password=1234
+
+> {% client.global.set("hassan", response.body.access_token); %}
+
+###
+POST http://localhost:8180/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=ebank-tests&username=imane&password=1234
+
+> {% client.global.set("imane", response.body.access_token); %}
+
+###
+POST http://localhost:8180/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=password&client_id=ebank-tests&username=conseiller&password=1234
+
+> {% client.global.set("conseiller", response.body.access_token); %}
+
+### Jeton du chatbot (role BOT), a copier dans MCP Inspector
+POST http://localhost:8180/realms/ebank/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials&client_id=ebank-bot&client_secret=ebank-bot-secret
+
+### Sans jeton : 401
+GET http://localhost:8888/accounts
+
+### Clients (conseiller)
 GET http://localhost:8888/customers
+Authorization: Bearer {{conseiller}}
 
-### Partie 1 : compte avec son client (OpenFeign)
+### Compte avec son client (OpenFeign)
 GET http://localhost:8888/accounts/CC-1
+Authorization: Bearer {{hassan}}
 
-### Partie 1 : virement
+### Virement du client : deux evenements dans Kafka
 POST http://localhost:8888/accounts/transfer
+Authorization: Bearer {{hassan}}
 Content-Type: application/json
 
 { "from": "CC-1", "to": "CC-2", "amount": 500 }
 
-### Partie 1 : etat du circuit breaker
+### Etat du circuit breaker
 GET http://localhost:8082/actuator/circuitbreakers
 
-### Partie 2 : outils MCP vus par le chatbot
-GET http://localhost:8084/chat/tools
+### Outils MCP donnes au modele IA (conseiller)
+GET http://localhost:8888/chat/tools
+Authorization: Bearer {{conseiller}}
 
-### Partie 2 : chatbot
-POST http://localhost:8084/chat
+### Chatbot
+POST http://localhost:8888/chat
+Authorization: Bearer {{hassan}}
 Content-Type: application/json
 
-{ "conversationId": "1", "message": "Quels sont les comptes de Hassan ?" }
+{ "conversationId": "1", "message": "Quels sont mes comptes ?" }
+
+### Deposer une demande de credit
+POST http://localhost:8888/credits
+Authorization: Bearer {{hassan}}
+Content-Type: application/json
+
+{ "amount": 50000, "durationMonths": 24 }
+
+> {% client.global.set("demande", response.body.id); %}
+
+### Un autre client ne peut pas la lire : 403
+GET http://localhost:8888/credits/{{demande}}
+Authorization: Bearer {{imane}}
+
+### Un client ne peut pas decider : 403
+PUT http://localhost:8888/credits/{{demande}}/decision
+Authorization: Bearer {{hassan}}
+Content-Type: application/json
+
+{ "accepted": true, "reason": "Je m'accepte" }
+
+### Le conseiller decide
+PUT http://localhost:8888/credits/{{demande}}/decision
+Authorization: Bearer {{conseiller}}
+Content-Type: application/json
+
+{ "accepted": true, "reason": "Revenus stables" }
+
+### Tableau de bord des credits : 403 pour un client
+GET http://localhost:8888/credits/stats
+Authorization: Bearer {{hassan}}
+
+### Tableau de bord des credits (conseiller)
+GET http://localhost:8888/credits/stats
+Authorization: Bearer {{conseiller}}
+
+### Statistiques Kafka Streams (conseiller)
+GET http://localhost:8888/analytics/operations
+Authorization: Bearer {{conseiller}}
+
+### Generer les releves d'un mois termine (mettre le mois precedent)
+POST http://localhost:8888/statements/jobs?month=2026-12
+Authorization: Bearer {{conseiller}}
+
+### Releves du client
+GET http://localhost:8888/statements
+Authorization: Bearer {{hassan}}

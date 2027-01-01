@@ -7,9 +7,171 @@
     {
       "key": "gateway",
       "value": "http://localhost:8888"
+    },
+    {
+      "key": "hassan",
+      "value": ""
+    },
+    {
+      "key": "imane",
+      "value": ""
+    },
+    {
+      "key": "conseiller",
+      "value": ""
+    },
+    {
+      "key": "demande",
+      "value": ""
     }
   ],
   "item": [
+    {
+      "name": "Connexion",
+      "item": [
+        {
+          "name": "Jeton de hassan",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"hassan\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:8180/realms/ebank/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ebank-tests",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "hassan",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "1234",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Jeton de imane",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"imane\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:8180/realms/ebank/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ebank-tests",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "imane",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "1234",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Jeton de conseiller",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"conseiller\", pm.response.json().access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "POST",
+            "header": [],
+            "url": "http://localhost:8180/realms/ebank/protocol/openid-connect/token",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grant_type",
+                  "value": "password",
+                  "type": "text"
+                },
+                {
+                  "key": "client_id",
+                  "value": "ebank-tests",
+                  "type": "text"
+                },
+                {
+                  "key": "username",
+                  "value": "conseiller",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "1234",
+                  "type": "text"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "Clients",
       "item": [
@@ -165,6 +327,267 @@
           }
         }
       ]
+    },
+    {
+      "name": "Crédits",
+      "item": [
+        {
+          "name": "Déposer une demande (hassan)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hassan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/credits",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"amount\": 50000, \"durationMonths\": 24}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.collectionVariables.set(\"demande\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Mes demandes (hassan)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hassan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/credits/mine"
+          }
+        },
+        {
+          "name": "Demande lue par un autre client : 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{imane}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/credits/{{demande}}"
+          }
+        },
+        {
+          "name": "Décision par un client : 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hassan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/credits/{{demande}}/decision",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"accepted\": true, \"reason\": \"Test\"}"
+            }
+          }
+        },
+        {
+          "name": "Tableau de bord par un client : 403",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hassan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/credits/stats"
+          }
+        },
+        {
+          "name": "Toutes les demandes (conseiller)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{conseiller}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/credits"
+          }
+        },
+        {
+          "name": "Accepter (conseiller)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{conseiller}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{gateway}}/credits/{{demande}}/decision",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"accepted\": true, \"reason\": \"Revenus stables\"}"
+            }
+          }
+        },
+        {
+          "name": "Tableau de bord (conseiller)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{conseiller}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/credits/stats"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Statistiques Kafka",
+      "item": [
+        {
+          "name": "Opérations (conseiller)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{conseiller}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/analytics/operations"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Relevés",
+      "item": [
+        {
+          "name": "Générer un mois terminé (conseiller)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{conseiller}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "url": "{{gateway}}/statements/jobs?month=2026-12"
+          }
+        },
+        {
+          "name": "Mes relevés (hassan)",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{hassan}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{gateway}}/statements"
+          }
+        }
+      ]
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{conseiller}}",
+        "type": "string"
+      }
+    ]
+  }
 }
