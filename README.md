@@ -196,6 +196,10 @@ Les tokens sont des secrets : ne pas les écrire dans le code ni les publier sur
 
 ![Clients](screenshots/12-angular-clients.png)
 
+**Chatbot : il retrouve les deux comptes du client numéro 1**
+
+![Chatbot dans Angular](screenshots/15-angular-chatbot.png)
+
 **Gateway arrêtée**
 
 ![Erreur](screenshots/13-angular-backend-arrete.png)
