@@ -1,0 +1,25 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: credit-service
+  config:
+    import: optional:configserver:http://localhost:8889
+  # Base de donnees propre a ce service
+  datasource:
+    url: jdbc:postgresql://localhost:5433/credits
+    username: ${DB_USER:ebank}
+    password: ${DB_PASSWORD:ebank}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  # Outils MCP publies sur http://localhost:8083/mcp, reserves au chatbot
+  ai:
+    mcp:
+      server:
+        name: credit-service
+        version: 1.0.0
+        type: SYNC
+        protocol: STREAMABLE
