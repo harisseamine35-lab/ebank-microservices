@@ -114,6 +114,10 @@ Ouvrir http://localhost:4200.
 
 ![Circuit breaker](screenshots/04-circuit-breaker.png)
 
+**Requête envoyée avec Postman, en passant par la gateway**
+
+![Requête dans Postman](screenshots/14-postman.png)
+
 ## 5. Partie 2 : l'agent IA
 
 ### 5.1 Exposer les micro-services avec MCP
