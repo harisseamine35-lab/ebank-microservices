@@ -1,0 +1,93 @@
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <h1 class="h3 mb-1">Tableau de bord</h1>
+    @if (updatedAt(); as date) {
+      <span class="text-body-secondary small">Actualisé à {{ date | date: 'HH:mm:ss' }}</span>
+    }
+  </div>
+  <form class="d-flex flex-wrap align-items-end gap-2">
+    <div>
+      <label class="form-label small mb-1" for="from">Du</label>
+      <input class="form-control form-control-sm" id="from" name="from" type="date" [(ngModel)]="from" (change)="filter()">
+    </div>
+    <div>
+      <label class="form-label small mb-1" for="to">Au</label>
+      <input class="form-control form-control-sm" id="to" name="to" type="date" [(ngModel)]="to" (change)="filter()">
+    </div>
+    <button class="btn btn-outline-secondary btn-sm" type="button" (click)="reset()">Tout afficher</button>
+  </form>
+</div>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+
+@if (credits(); as c) {
+  <h2 class="h5">Demandes de crédit déposées pendant la période</h2>
+  <div class="row g-3 mb-2">
+    <div class="col-6 col-lg-3"><div class="card card-body">
+      <span class="text-body-secondary">En attente</span><span class="fs-2" id="pending-count">{{ c.pending }}</span>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body">
+      <span class="text-body-secondary">Acceptées</span><span class="fs-2">{{ c.accepted }}</span>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body">
+      <span class="text-body-secondary">Refusées</span><span class="fs-2">{{ c.refused }}</span>
+    </div></div>
+    <div class="col-6 col-lg-3"><div class="card card-body">
+      <span class="text-body-secondary">Délai moyen de décision</span><span class="fs-2">{{ delay(c.averageMinutes) }}</span>
+    </div></div>
+  </div>
+  <p class="text-body-secondary mb-4">
+    Dépôts depuis Angular : {{ c.fromAngular }}. Dépôts depuis Telegram : {{ c.fromTelegram }}.
+  </p>
+}
+
+@if (operations(); as o) {
+  <h2 class="h5">Opérations bancaires en temps réel</h2>
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="card card-body">
+      <span class="text-body-secondary">Opérations</span><span class="fs-2" id="operation-count">{{ o.total.count }}</span>
+    </div></div>
+    <div class="col-md-4"><div class="card card-body">
+      <span class="text-body-secondary">Total des débits</span><span class="fs-2">{{ o.total.debits | number: '1.2-2' }} MAD</span>
+    </div></div>
+    <div class="col-md-4"><div class="card card-body">
+      <span class="text-body-secondary">Total des crédits</span><span class="fs-2">{{ o.total.credits | number: '1.2-2' }} MAD</span>
+    </div></div>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <h3 class="h6">Par compte</h3>
+      <table class="table table-striped">
+        <thead><tr><th>Compte</th><th class="text-end">Nombre</th><th class="text-end">Débits</th><th class="text-end">Crédits</th></tr></thead>
+        <tbody>
+          @for (line of o.byAccount; track line.name) {
+            <tr>
+              <td>{{ line.name }}</td><td class="text-end">{{ line.count }}</td>
+              <td class="text-end">{{ line.debits | number: '1.2-2' }}</td>
+              <td class="text-end">{{ line.credits | number: '1.2-2' }}</td>
+            </tr>
+          } @empty { <tr><td colspan="4">Aucune opération.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+    <div class="col-lg-6">
+      <h3 class="h6">Par jour</h3>
+      <table class="table table-striped">
+        <thead><tr><th>Jour</th><th class="text-end">Nombre</th><th class="text-end">Débits</th><th class="text-end">Crédits</th></tr></thead>
+        <tbody>
+          <!-- Le jour le plus récent en premier -->
+          @for (line of o.byDay.slice().reverse(); track line.name) {
+            <tr>
+              <td>{{ line.name | date: 'dd/MM/yyyy' }}</td><td class="text-end">{{ line.count }}</td>
+              <td class="text-end">{{ line.debits | number: '1.2-2' }}</td>
+              <td class="text-end">{{ line.credits | number: '1.2-2' }}</td>
+            </tr>
+          } @empty { <tr><td colspan="4">Aucune opération.</td></tr> }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

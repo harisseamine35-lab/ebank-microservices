@@ -1,0 +1,98 @@
+<h1 class="h3 mb-3">Mes crédits</h1>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+@if (reference()) {
+  <div class="alert alert-success">
+    Demande enregistrée. Votre référence : <strong>{{ reference() }}</strong>
+  </div>
+}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5">Nouvelle demande</h2>
+        @if (!confirming()) {
+          <form #form="ngForm" (ngSubmit)="review()">
+            <div class="row g-3">
+              <div class="col-sm-6">
+                <label class="form-label" for="amount">Montant (MAD)</label>
+                <input class="form-control" id="amount" name="amount" type="number" required
+                       min="1000" max="500000" step="0.01" [(ngModel)]="amount">
+                <div class="form-text">De 1 000 à 500 000</div>
+              </div>
+              <div class="col-sm-6">
+                <label class="form-label" for="duration">Durée (mois)</label>
+                <input class="form-control" id="duration" name="duration" type="number" required
+                       min="6" max="84" [(ngModel)]="durationMonths">
+                <div class="form-text">De 6 à 84</div>
+              </div>
+            </div>
+            <button class="btn btn-primary mt-3" type="submit" [disabled]="form.invalid">Continuer</button>
+          </form>
+        } @else {
+          <p>
+            Vous demandez <strong>{{ amount | number: '1.0-2' }} MAD</strong>
+            sur <strong>{{ durationMonths }} mois</strong>.
+          </p>
+          <button class="btn btn-primary me-2" type="button" (click)="submit()"
+                  [disabled]="loadingService.isLoading()">Confirmer le dépôt</button>
+          <button class="btn btn-outline-secondary" type="button" (click)="confirming.set(false)">Modifier</button>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-body">
+        <h2 class="h5"><i class="bi bi-telegram"></i> Telegram</h2>
+        @if (linked()) {
+          <p>Votre compte Telegram est associé. Envoyez <code>/credit</code> au bot pour déposer une demande.</p>
+          <button class="btn btn-outline-secondary btn-sm" type="button" (click)="unlink()">Dissocier</button>
+        } @else if (code(); as c) {
+          <p class="mb-2">Envoyez ce message au bot avant {{ c.expiresAt | date: 'HH:mm' }} :</p>
+          <p class="fs-5"><code>/lier {{ c.code }}</code></p>
+          <button class="btn btn-outline-primary btn-sm" type="button" (click)="load()">J'ai envoyé le message</button>
+        } @else if (linked() === false) {
+          <p>Associez votre compte pour déposer et suivre vos demandes depuis Telegram.</p>
+          <button class="btn btn-outline-primary" type="button" (click)="createCode()">Créer un code</button>
+        }
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-2">
+  <h2 class="h5 mb-0">Mes demandes</h2>
+  <button class="btn btn-outline-secondary btn-sm" type="button" (click)="load()">
+    <i class="bi bi-arrow-clockwise"></i> Actualiser
+  </button>
+</div>
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Référence</th><th>Déposée le</th><th>Canal</th><th class="text-end">Montant</th>
+        <th class="text-end">Durée</th><th>Statut</th><th>Motif</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (request of requests(); track request.id) {
+        <tr>
+          <td>{{ request.reference }}</td>
+          <td>{{ request.createdAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+          <td>{{ request.channel === 'TELEGRAM' ? 'Telegram' : 'Angular' }}</td>
+          <td class="text-end text-nowrap">{{ request.amount | number: '1.2-2' }} MAD</td>
+          <td class="text-end text-nowrap">{{ request.durationMonths }} mois</td>
+          <td><app-status-badge [status]="request.status" /></td>
+          <td>{{ request.reason }}</td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7">Aucune demande.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

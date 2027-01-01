@@ -1,4 +1,4 @@
-<nav class="navbar navbar-expand-sm navbar-dark bg-primary">
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
   <div class="container">
     <a class="navbar-brand" routerLink="/"><i class="bi bi-bank"></i> EBank</a>
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
@@ -6,22 +6,48 @@
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav">
+      <ul class="navbar-nav me-auto">
         <li class="nav-item">
           <a class="nav-link" routerLink="/accounts" routerLinkActive="active">Comptes</a>
         </li>
+        @if (auth.hasRole('CLIENT')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/credits" routerLinkActive="active">Mes crédits</a>
+          </li>
+        }
+        @if (auth.hasRole('CONSEILLER')) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/customers" routerLinkActive="active">Clients</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/requests" routerLinkActive="active">Demandes de crédit</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Tableau de bord</a>
+          </li>
+        }
         <li class="nav-item">
-          <a class="nav-link" routerLink="/customers" routerLinkActive="active">Clients</a>
+          <a class="nav-link" routerLink="/statements" routerLinkActive="active">Relevés</a>
         </li>
         <li class="nav-item">
           <a class="nav-link" routerLink="/bot" routerLinkActive="active">Chatbot</a>
         </li>
       </ul>
+      @if (auth.name()) {
+        <span class="navbar-text me-3"><i class="bi bi-person-circle"></i> {{ auth.name() }}</span>
+        <button class="btn btn-outline-light btn-sm" type="button" (click)="auth.logout()">Se déconnecter</button>
+      }
     </div>
   </div>
 </nav>
 
 <!-- La page choisie dans le menu s'affiche ici -->
 <main class="container py-4">
-  <router-outlet></router-outlet>
+  @if (auth.error()) {
+    <div class="alert alert-danger">
+      Connexion impossible : vérifier que Keycloak est démarré (http://localhost:8180), puis recharger la page.
+    </div>
+  } @else {
+    <router-outlet></router-outlet>
+  }
 </main>

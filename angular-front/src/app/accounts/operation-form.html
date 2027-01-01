@@ -1,0 +1,40 @@
+<div class="card mb-4">
+  <div class="card-body">
+    <h2 class="h5">{{ auth.hasRole('CONSEILLER') ? 'Nouvelle opération' : 'Nouveau virement' }}</h2>
+    <form #form="ngForm" class="row g-3 align-items-end" (ngSubmit)="submit()">
+      @if (auth.hasRole('CONSEILLER')) {
+        <div class="col-sm-3">
+          <label class="form-label" for="type">Type</label>
+          <select class="form-select" id="type" name="type" [(ngModel)]="type">
+            <option value="credit">Dépôt</option>
+            <option value="debit">Retrait</option>
+          </select>
+        </div>
+      }
+      <div class="col-sm-3">
+        <label class="form-label" for="from">{{ auth.hasRole('CONSEILLER') ? 'Compte' : 'Depuis mon compte' }}</label>
+        <select class="form-select" id="from" name="from" required [(ngModel)]="from">
+          <option value="" disabled>Choisir</option>
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">{{ account.id }}</option>
+          }
+        </select>
+      </div>
+      @if (!auth.hasRole('CONSEILLER')) {
+        <div class="col-sm-3">
+          <label class="form-label" for="to">Vers le compte</label>
+          <input class="form-control" id="to" name="to" required placeholder="CC-2" [(ngModel)]="to">
+        </div>
+      }
+      <div class="col-sm-3">
+        <label class="form-label" for="amount">Montant (MAD)</label>
+        <input class="form-control" id="amount" name="amount" type="number" min="0.01" step="0.01" required [(ngModel)]="amount">
+      </div>
+      <div class="col-sm-3">
+        <button class="btn btn-primary" type="submit" [disabled]="form.invalid">Valider</button>
+      </div>
+    </form>
+    @if (message()) { <div class="text-success mt-3">{{ message() }}</div> }
+    @if (error()) { <div class="text-danger mt-3">{{ error() }}</div> }
+  </div>
+</div>

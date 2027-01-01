@@ -1,0 +1,79 @@
+<h1 class="h3 mb-3">Relevés mensuels</h1>
+
+@if (error()) {
+  <div class="alert alert-danger">{{ error() }}</div>
+}
+@if (message()) {
+  <div class="alert alert-success">{{ message() }}</div>
+}
+
+@if (auth.hasRole('CONSEILLER')) {
+  <form class="d-flex flex-wrap align-items-end gap-2 mb-4" (ngSubmit)="generate()">
+    <div>
+      <label class="form-label" for="month">Mois (année-mois)</label>
+      <input class="form-control" id="month" name="month" type="month" required [(ngModel)]="month">
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="!month || loadingService.isLoading()">Générer les relevés</button>
+  </form>
+}
+
+<div class="table-responsive">
+  <table class="table table-striped align-middle">
+    <thead>
+      <tr>
+        <th>Mois</th><th>Compte</th><th class="text-end">Solde d'ouverture</th><th class="text-end">Débits</th>
+        <th class="text-end">Crédits</th><th class="text-end">Solde de clôture</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (s of statements(); track s.id) {
+        <tr>
+          <td>{{ s.month | date: 'MM/yyyy' }}</td>
+          <td>{{ s.accountId }}</td>
+          <td class="text-end">{{ s.openingBalance | number: '1.2-2' }}</td>
+          <td class="text-end">{{ s.totalDebits | number: '1.2-2' }}</td>
+          <td class="text-end">{{ s.totalCredits | number: '1.2-2' }}</td>
+          <td class="text-end">{{ s.closingBalance | number: '1.2-2' }}</td>
+          <td class="text-end text-nowrap">
+            <button class="btn btn-outline-primary btn-sm me-1" type="button" (click)="selected.set(s)">Voir</button>
+            <button class="btn btn-primary btn-sm" type="button" (click)="download(s)">
+              <i class="bi bi-download"></i> PDF
+            </button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="7">Aucun relevé.</td></tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (selected(); as s) {
+  <div class="card mt-4">
+    <div class="card-body">
+      <h2 class="h5">Compte {{ s.accountId }}, {{ s.month | date: 'MMMM yyyy' }}</h2>
+      <table class="table mb-0">
+        <thead>
+          <tr><th>Date</th><th>Opération</th><th class="text-end">Débit (MAD)</th><th class="text-end">Crédit (MAD)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="fw-bold"><td></td><td>Solde d'ouverture</td><td colspan="2" class="text-end">{{ s.openingBalance | number: '1.2-2' }}</td></tr>
+          @for (line of s.lines; track $index) {
+            <tr>
+              <td>{{ line.date | date: 'dd/MM/yyyy' }}</td>
+              <td>{{ line.label }}</td>
+              <td class="text-end">@if (line.type === 'DEBIT') { {{ line.amount | number: '1.2-2' }} }</td>
+              <td class="text-end">@if (line.type === 'CREDIT') { {{ line.amount | number: '1.2-2' }} }</td>
+            </tr>
+          }
+          <tr class="fw-bold">
+            <td></td><td>Totaux</td>
+            <td class="text-end">{{ s.totalDebits | number: '1.2-2' }}</td>
+            <td class="text-end">{{ s.totalCredits | number: '1.2-2' }}</td>
+          </tr>
+          <tr class="fw-bold"><td></td><td>Solde de clôture</td><td colspan="2" class="text-end">{{ s.closingBalance | number: '1.2-2' }}</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

@@ -10,6 +10,7 @@
   @if (state.status === RequestStatus.ERROR) {
     <div class="alert alert-danger">{{ state.errorMessage }}</div>
   } @else {
+    <app-operation-form [accounts]="state.accounts ?? []" (done)="reload$.next()" />
     <div class="table-responsive">
       <table class="table table-striped align-middle">
         <thead>
