@@ -4,6 +4,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import ma.mundiapolis.bot.agent.BankAgent;
+import ma.mundiapolis.bot.agent.ChatUser;
+import ma.mundiapolis.bot.credit.CreditConversation;
+import ma.mundiapolis.bot.credit.CreditTools;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -15,7 +18,7 @@ import org.springframework.web.client.RestClient;
 import java.util.List;
 import java.util.Map;
 
-/** Client Telegram : demande les nouveaux messages à Telegram, puis envoie la réponse de l'agent. */
+/** Client Telegram : demande les nouveaux messages à Telegram, puis envoie la réponse. */
 @Component
 @ConditionalOnExpression("!'${telegram.token:}'.isBlank()")
 public class TelegramBot {
@@ -31,17 +34,22 @@ public class TelegramBot {
     public record Message(Chat chat, String text) {
     }
 
-    public record Chat(long id) {
+    public record Chat(long id, String type) {
     }
 
     private final BankAgent agent;
+    private final CreditConversation credit;
+    private final CreditTools creditTools;
     private final RestClient telegram;
     private volatile boolean running = true;
     private Thread thread;
 
-    public TelegramBot(BankAgent agent, @Value("${telegram.token}") String token) {
+    public TelegramBot(BankAgent agent, CreditConversation credit, CreditTools creditTools,
+                       @Value("${telegram.api-url}") String apiUrl, @Value("${telegram.token}") String token) {
         this.agent = agent;
-        this.telegram = RestClient.create("https://api.telegram.org/bot" + token.strip());
+        this.credit = credit;
+        this.creditTools = creditTools;
+        this.telegram = RestClient.create(apiUrl + "/bot" + token.strip());
     }
 
     @PostConstruct
@@ -84,10 +92,7 @@ public class TelegramBot {
     private void answer(Message message) {
         if (message == null || message.text() == null) return;
         long chatId = message.chat().id();
-        String text = message.text().equals("/start")
-                ? "Bonjour ! Posez-moi une question sur les clients ou les comptes."
-                : agent.ask("telegram-" + chatId, message.text());
-        for (String part : MessageSplitter.split(text, 4000)) {
+        for (String part : MessageSplitter.split(reply(message.chat(), message.text()), 4000)) {
             telegram.post()
                     .uri("/sendMessage")
                     .contentType(MediaType.APPLICATION_JSON)
@@ -95,6 +100,24 @@ public class TelegramBot {
                     .retrieve()
                     .toBodilessEntity();
         }
+    }
+
+    private String reply(Chat chat, String text) {
+        // Dans un groupe, tout le monde verrait les données du client
+        if (!"private".equals(chat.type())) return "Écrivez-moi en message privé.";
+        return credit.handle(chat.id(), text)
+                .orElseGet(() -> agent.ask(userOf(chat.id()), "telegram-" + chat.id(), text));
+    }
+
+    /** En message privé, l'identifiant du chat est celui de la personne. Il est fourni par Telegram. */
+    private ChatUser userOf(long telegramId) {
+        try {
+            CreditTools.Link link = creditTools.customerOf(telegramId);
+            if (link.success()) return new ChatUser(link.customerId(), link.customerName(), false);
+        } catch (RuntimeException e) {
+            log.warn("Identité Telegram non vérifiée ({})", e.getClass().getSimpleName());
+        }
+        return ChatUser.INCONNU;
     }
 
     private void pause() {

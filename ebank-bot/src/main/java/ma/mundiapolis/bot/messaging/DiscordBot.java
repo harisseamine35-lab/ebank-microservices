@@ -3,6 +3,7 @@ package ma.mundiapolis.bot.messaging;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
 import ma.mundiapolis.bot.agent.BankAgent;
+import ma.mundiapolis.bot.agent.ChatUser;
 import net.dv8tion.jda.api.JDA;
 import net.dv8tion.jda.api.JDABuilder;
 import net.dv8tion.jda.api.events.message.MessageReceivedEvent;
@@ -17,7 +18,10 @@ import org.springframework.stereotype.Component;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-/** Client Discord : répond aux messages privés et aux messages qui mentionnent le bot. */
+/**
+ * Client Discord : répond aux messages privés et aux messages qui mentionnent le bot.
+ * Un compte Discord n'est associé à aucun client : le bot ne donne donc aucune donnée bancaire.
+ */
 @Component
 @ConditionalOnExpression("!'${discord.token:}'.isBlank()")
 public class DiscordBot extends ListenerAdapter {
@@ -66,7 +70,7 @@ public class DiscordBot extends ListenerAdapter {
         event.getChannel().sendTyping().queue();
         executor.submit(() -> {
             String id = "discord-" + event.getChannel().getId() + "-" + event.getAuthor().getId();
-            for (String part : MessageSplitter.split(agent.ask(id, question), 1900)) {
+            for (String part : MessageSplitter.split(agent.ask(ChatUser.INCONNU, id, question), 1900)) {
                 event.getChannel().sendMessage(part).queue();
             }
         });
