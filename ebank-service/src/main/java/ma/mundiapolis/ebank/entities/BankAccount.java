@@ -27,12 +27,13 @@ public class BankAccount {
 
     public BankAccount() {}
 
-    public BankAccount(String id, AccountType type, BigDecimal balance, Long customerId) {
+    public BankAccount(String id, AccountType type, BigDecimal balance, Long customerId,
+                       LocalDate createdAt) {
         this.id = id;
         this.type = type;
         this.balance = balance;
         this.customerId = customerId;
-        this.createdAt = LocalDate.now();
+        this.createdAt = createdAt;
     }
 
     public String getId() { return id; }
