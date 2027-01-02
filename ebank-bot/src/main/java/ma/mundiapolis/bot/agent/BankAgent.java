@@ -31,6 +31,7 @@ public class BankAgent {
 
     private static final String CLIENT = COMMUN + """
             Tu parles à un client de la banque. Pour ses comptes et ses soldes, utilise l'outil mesComptes.
+            Ne calcule jamais un total toi-même : recopie la valeur soldeTotal donnée par l'outil.
             Tu n'as accès à aucun autre client. Une demande de crédit se dépose dans la page « Mes crédits »
             de l'application ou avec la commande /credit dans Telegram : tu ne peux pas la déposer toi-même.
             """;

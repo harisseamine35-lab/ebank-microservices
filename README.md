@@ -186,7 +186,7 @@ Les outils MCP sont réservés au rôle `BOT`. Obtenir un jeton avec la requête
 | Personne | Outils donnés au modèle |
 |---|---|
 | Conseiller | Les 10 outils MCP des clients et des comptes |
-| Client (Angular, ou Telegram associé) | `mesComptes`, qui lit seulement ses propres comptes |
+| Client (Angular, ou Telegram associé) | `mesComptes`, qui lit seulement ses propres comptes et calcule le solde total |
 | Personne non identifiée, Discord | Aucun |
 
 Exemple pour un conseiller avec « Quels sont les comptes de Hassan ? » :
@@ -420,7 +420,7 @@ Essai "5. Sans connexion" "Get" "/credits/$id"
 | `credit-service` | 7 | Dépôts, décision, droits, association Telegram, statistiques |
 | `analytics-service` | 1 | Calcul Kafka Streams, sans double comptage |
 | `statement-service` | 3 | Montants, relance sans doublon, droits |
-| `ebank-bot` | 10 | API du chatbot, aucun dépôt sans confirmation |
+| `ebank-bot` | 11 | API du chatbot, total des soldes, aucun dépôt sans confirmation |
 | `angular-front` | 3 | Affichage des comptes et des erreurs |
 
 ## 10. Limites
