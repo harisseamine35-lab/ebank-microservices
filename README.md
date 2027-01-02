@@ -340,6 +340,75 @@ Utiliser deux navigateurs, ou une fenêtre privée, pour garder le client et le 
 
 Les données de départ sont créées pour les deux mois qui précèdent le premier lancement.
 
+### 8.1 Résultats obtenus
+
+Le scénario a été exécuté sur notre PC le 2 janvier 2027, avec Docker, le vrai bot Telegram et Ollama.
+
+**Association du compte Telegram** (étape 2), avec un code à usage unique :
+
+![Association Telegram](screenshots/23-telegram-association.png)
+
+**Demande interrompue** (étape 2) : après `ANNULER`, rien n'est enregistré.
+
+![Récapitulatif dans Telegram](screenshots/24-telegram-recapitulatif.png)
+
+![Demande abandonnée](screenshots/25-telegram-annulation.png)
+
+**Deux dépôts par le même client** (étapes 1 et 3) : un par Angular, un par Telegram. La demande abandonnée n'apparaît pas.
+
+![Les deux demandes](screenshots/26-deux-demandes-client.png)
+
+**Décision du conseiller** (étape 5) :
+
+![Décision](screenshots/27-decision-conseiller.png)
+
+**Extension, suivi dans Telegram** (étape 6) :
+
+![Suivi dans Telegram](screenshots/28-telegram-suivi.png)
+
+**Kafka en temps réel** (étape 9) : 11 opérations avant le virement de 500 MAD, 13 après.
+
+![Avant le virement](screenshots/29-tableau-avant-virement.png)
+
+![Après le virement](screenshots/30-tableau-apres-virement.png)
+
+**Relance du job Spring Batch** (étape 12) : toujours 3 relevés.
+
+![Relance sans doublon](screenshots/31-releves-relance.png)
+
+**Accès interdits** (étapes 7 et 8) :
+
+| Essai | Réponse de l'API |
+|---|---|
+| Hassan lit sa demande | 200 |
+| Imane lit la demande de Hassan | 403 |
+| Hassan ouvre le tableau de bord | 403 |
+| Hassan prend une décision | 403 |
+| Lecture sans connexion | 401 |
+
+Dans Postman, Hassan ouvre le tableau de bord, puis Imane lit la demande de Hassan :
+
+![Tableau de bord refusé à un client](screenshots/32-postman-tableau-403.png)
+
+![Demande refusée à un autre client](screenshots/33-postman-demande-403.png)
+
+Pour les refaire : lancer les trois requêtes du dossier « Connexion », puis « Mes demandes (hassan) », qui retient le numéro de la demande, puis les requêtes marquées 403.
+
+Ces essais peuvent être refaits sans Postman, dans PowerShell. Aucune donnée n'est modifiée :
+
+```powershell
+function Jeton($u) { (Invoke-RestMethod -Method Post -Uri "http://localhost:8180/realms/ebank/protocol/openid-connect/token" -Body @{grant_type="password"; client_id="ebank-tests"; username=$u; password="1234"}).access_token }
+function Essai($titre, $methode, $chemin, $jeton, $corps) { $p = @{Method=$methode; Uri="http://localhost:8888$chemin"; UseBasicParsing=$true; Headers=@{}}; if ($jeton) { $p.Headers["Authorization"] = "Bearer $jeton" }; if ($corps) { $p["Body"] = $corps; $p["ContentType"] = "application/json" }; try { $code = (Invoke-WebRequest @p).StatusCode } catch { $code = [int]$_.Exception.Response.StatusCode }; Write-Host "$titre : $code" }
+$hassan = Jeton "hassan"; $imane = Jeton "imane"
+$demandes = Invoke-RestMethod -Uri "http://localhost:8888/credits/mine" -Headers @{Authorization="Bearer $hassan"}
+$id = $demandes[0].id
+Essai "1. Hassan lit sa demande" "Get" "/credits/$id" $hassan
+Essai "2. Imane lit la demande de Hassan" "Get" "/credits/$id" $imane
+Essai "3. Hassan ouvre le tableau de bord" "Get" "/credits/stats" $hassan
+Essai "4. Hassan prend une decision" "Put" "/credits/$id/decision" $hassan '{"accepted":true,"reason":"test"}'
+Essai "5. Sans connexion" "Get" "/credits/$id"
+```
+
 ## 9. Tests automatiques
 
 `mvn test` à la racine, sans Docker. `npm test` dans `angular-front`.

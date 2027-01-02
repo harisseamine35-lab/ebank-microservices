@@ -385,7 +385,19 @@
             "method": "GET",
             "header": [],
             "url": "{{gateway}}/credits/mine"
-          }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const demandes = pm.response.json();",
+                  "if (Array.isArray(demandes) && demandes.length) pm.collectionVariables.set(\"demande\", demandes[0].id);"
+                ]
+              }
+            }
+          ]
         },
         {
           "name": "Demande lue par un autre client : 403",
